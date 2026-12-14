@@ -1,1 +1,25 @@
 # Decision log — Weather Dashboard (Task 1)
+
+## 2026-12-09 — Weather Dashboard kickoff
+
+- **Did:** Read the assignment and created the `functional-components_SGudman` branch. No application code was changed.
+- **Harness check:** Confirmed the AI session's working directory was the `rs-react-setup` repository root. Verified that the assistant acted as a coach: it explained `useEffect` and turned a request to implement the assignment into a step for the student to work through. The integrity check (`node scripts/verify-harness.mjs`) passed.
+- **Decision & justification:** No implementation decisions yet.
+- **Concepts explained:** Used a timer to explain when `useEffect` runs, what dependencies do, and when React calls the cleanup function.
+- **Skills used:** /explain
+- **TODO:** Describe what the user sees before submitting a city search, while it loads, and after success or failure.
+
+## 2026-12-10 — Preliminary project approach
+
+- **Did:** Outlined the user journey and a preliminary project plan; no application code was changed.
+- **Options considered:** A single part containing search and result, or separate parts connected by the app. Also considered keeping the plan in a separate `docs/PLAN.md` or in this log.
+- **Decision & justification:** Separate the search form from the result, with the app connecting them, so their roles are clear. Keep the starter without an extra plan file; record the sketch here.
+- **Concepts explained:** A search result is distinct from a saved location; a request can show loading, weather, or an error.
+- **Skills used:** /log-decision
+- **TODO:** Check the starter; build a single search first, then saved locations and persistence, Error Boundary, tests, deployment, and PR. Decide where state lives, how requests are structured and cleaned up, how the saved collection is managed, and how the boundary and tests work.
+
+## 2026-12-10 — Starter checks
+
+- **Did:** Installed dependencies with pnpm 12.4.1 and opened the Vite starter page. Build, lint, format, test, and harness checks passed; one test passed.
+- **Decision & justification:** No implementation decision was needed for these checks.
+- **TODO:** Inspect the starter source and compare it with the planned search and result areas.
