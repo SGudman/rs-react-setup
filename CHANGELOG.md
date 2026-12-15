@@ -30,3 +30,10 @@
 - **Decision & justification:** No new implementation decision was made in this step.
 - **Concepts explained:** Discussed JSX, how `App` renders `SearchForm`, and the basic `useState` example.
 - **TODO:** Continue with controlled city input (`useState`, `value`, and `onChange`).
+
+## 2026-12-10 — Controlled city input
+
+- **Did:** Connected the city input to React state with `useState`, `value`, and `onChange`. Submission and weather requests are not implemented yet.
+- **Decision & justification:** Use state so React remembers the city being entered and it can be used for a search later.
+- **Concepts explained:** A controlled input displays the current state value and updates it when the user types.
+- **TODO:** Add form submission behavior.
