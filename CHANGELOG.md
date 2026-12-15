@@ -23,3 +23,10 @@
 - **Did:** Installed dependencies with pnpm 12.4.1 and opened the Vite starter page. Build, lint, format, test, and harness checks passed; one test passed.
 - **Decision & justification:** No implementation decision was needed for these checks.
 - **TODO:** Inspect the starter source and compare it with the planned search and result areas.
+
+## 2026-12-10 — Search form scaffold
+
+- **Did:** Added a separate `SearchForm` with a city label, text input, and button, and rendered it from `App`. State and submission behavior are not implemented yet.
+- **Decision & justification:** No new implementation decision was made in this step.
+- **Concepts explained:** Discussed JSX, how `App` renders `SearchForm`, and the basic `useState` example.
+- **TODO:** Continue with controlled city input (`useState`, `value`, and `onChange`).
