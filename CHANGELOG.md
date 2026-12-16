@@ -53,3 +53,11 @@
 - **Decision & justification:** Use a controlled selector with `useState` and default to `metric` (°C), so React knows the selected unit, as it does for the entered city. In tests, use `userEvent` for user actions and `fireEvent` to check a specific event property.
 - **Concepts explained:** A controlled selector displays and updates its selected value through React state. The selector test simulates choosing an option with `userEvent`.
 - **TODO:** Apply the selected units to the weather search and store them with the saved city.
+
+## 2026-12-13 — Pass submitted search to App
+
+- **Did:** Kept the city and units state in `SearchForm`, passed the submitted values to `App` through a callback prop, and stored the submitted request in App state. Added a test verifying the callback receives both values; no network request was added.
+- **Options considered:** Keep the city and units state inside `SearchForm` and pass them to `App` on submit, or move the state to `App` and pass values and change handlers to the form.
+- **Decision & justification:** Keep `city` and `units` inside `SearchForm` and pass them to `App` through a callback prop on submit, because `App` needs the submitted values for searching, not every draft change.
+- **Concepts explained:** A callback prop lets a child report a submitted value to its parent; local state can retain draft input until submission.
+- **TODO:** Determine the Open-Meteo request parameters, then implement the first weather request with loading, result, error, effect cleanup, and mocked network tests.

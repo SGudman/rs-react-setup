@@ -1,6 +1,15 @@
 import { useState } from 'react';
 
-export function SearchForm() {
+export interface SearchRequest {
+  city: string;
+  units: 'metric' | 'imperial';
+}
+
+interface SearchFormProps {
+  onSearch: (request: SearchRequest) => void;
+}
+
+export function SearchForm({ onSearch }: SearchFormProps) {
   const [city, setCity] = useState('');
   const [units, setUnits] = useState<'metric' | 'imperial'>('metric');
 
@@ -8,6 +17,7 @@ export function SearchForm() {
     <form
       onSubmit={(event) => {
         event.preventDefault();
+        onSearch({ city, units });
       }}
     >
       <label htmlFor="city">City</label>
