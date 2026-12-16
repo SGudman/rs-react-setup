@@ -4,7 +4,11 @@ export function SearchForm() {
   const [city, setCity] = useState('');
 
   return (
-    <form>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+      }}
+    >
       <label htmlFor="city">City</label>
       <input
         id="city"
@@ -13,7 +17,7 @@ export function SearchForm() {
         value={city}
         onChange={(event) => setCity(event.target.value)}
       />
-      <button type="button">Search</button>
+      <button type="submit">Search</button>
     </form>
   );
 }

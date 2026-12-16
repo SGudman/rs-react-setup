@@ -37,3 +37,11 @@
 - **Decision & justification:** Use state so React remembers the city being entered and it can be used for a search later.
 - **Concepts explained:** A controlled input displays the current state value and updates it when the user types.
 - **TODO:** Add form submission behavior.
+
+## 2026-12-10 — Prevent page reload on form submission
+
+- **Did:** Changed the Search button to submit the form and prevented the browser's default form submission. Added a test that finds the form containing the City input, dispatches a `submit` event, and checks that its default action was prevented. Browser testing confirmed that the city can be entered and cleared, and the form can be submitted by button or Enter without reloading the page. No weather request or temporary result UI was added.
+- **Options considered:** Handle form submission with `submit` or handle only the button click. Discussed testing user-visible behavior rather than internal state, finding elements by accessible role and name, and the different purposes of `userEvent` and `fireEvent`.
+- **Decision & justification:** Use form submission so it works with both the button and Enter; use `preventDefault()` to prevent the page from reloading. The test uses `fireEvent` to check the specific submit-event property `defaultPrevented`; browser interaction was separately checked manually.
+- **Concepts explained:** The test finds the City input by its label, then its closest form; if no form is found, the test stops with an error. It dispatches a submit event and checks that the handler prevented the browser's default action.
+- **TODO:** Add the units selector (`metric` / `imperial`) before implementing the weather request.
