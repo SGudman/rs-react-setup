@@ -112,3 +112,10 @@
 - **Decision & justification:** Keep the selected units for API requests and store cached temperatures in Celsius because the assignment requires both.
 - **Concepts explained:** Each saved location owns its fetch status; its effect starts on refresh and aborts on removal/unmount. Celsius is the stored value, while the saved unit controls display conversion.
 - **TODO:** Add persistence with `useLocalStorage` in Feature 5; complete remaining tests and final coverage checks.
+
+## 2026-12-16 — Friendly network errors
+
+- **Did:** Replaced raw network failures from `fetch` with the existing user-friendly service error for both city search and saved-city refresh.
+- **Decision & justification:** Normalize transport failures in the API layer so both UI paths receive the same message; preserve domain errors such as an unknown city and let aborted requests remain silent.
+- **Concepts explained:** A failed HTTP response and a rejected network request are different failure paths; cancellation is not a user-facing error.
+- **TODO:** For Feature 5.1, add a reusable `useLocalStorage` hook, persist and restore saved locations, and test that they survive a reload. Then implement the Feature 7.1 Error Boundary with fallback UI and a test trigger. Finish remaining tests and verify Feature 8 coverage thresholds.

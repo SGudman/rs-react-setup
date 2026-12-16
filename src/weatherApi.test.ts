@@ -58,7 +58,33 @@ describe('searchWeather errors', () => {
       searchWeather({ city: 'Minsk', units: 'metric' }, new AbortController().signal),
     ).rejects.toThrow('weather service is unavailable');
   });
+});
 
+describe('searchWeather network errors', () => {
+  it('replaces a raw network error while searching for a city', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+
+    await expect(
+      searchWeather({ city: 'Minsk', units: 'metric' }, new AbortController().signal),
+    ).rejects.toThrow('weather service is unavailable');
+  });
+
+  it('replaces a raw network error while fetching weather', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(response({ results: [location] }))
+        .mockRejectedValueOnce(new TypeError('Failed to fetch')),
+    );
+
+    await expect(
+      searchWeather({ city: 'Minsk', units: 'metric' }, new AbortController().signal),
+    ).rejects.toThrow('weather service is unavailable');
+  });
+});
+
+describe('searchWeather input errors', () => {
   it('does not request an empty city', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);

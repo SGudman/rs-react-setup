@@ -35,6 +35,15 @@ export interface WeatherReading {
   fetchedAt: number;
 }
 
+async function fetchResponse(url: string, signal: AbortSignal): Promise<Response> {
+  try {
+    return await fetch(url, { signal });
+  } catch (error) {
+    if (signal.aborted) throw error;
+    throw new Error('The weather service is unavailable. Please try again.', { cause: error });
+  }
+}
+
 async function searchCity(name: string, signal: AbortSignal): Promise<Location> {
   const city = name.trim();
   if (!city) {
@@ -42,9 +51,9 @@ async function searchCity(name: string, signal: AbortSignal): Promise<Location> 
   }
 
   const locationParams = new URLSearchParams({ name: city, count: '1' });
-  const locationResponse = await fetch(
+  const locationResponse = await fetchResponse(
     `https://geocoding-api.open-meteo.com/v1/search?${locationParams}`,
-    { signal },
+    signal,
   );
   if (!locationResponse.ok) {
     throw new Error('The weather service is unavailable. Please try again.');
@@ -70,9 +79,10 @@ export async function fetchCurrentWeather(
     current: 'temperature_2m,weather_code',
     temperature_unit: units === 'metric' ? 'celsius' : 'fahrenheit',
   });
-  const weatherResponse = await fetch(`https://api.open-meteo.com/v1/forecast?${weatherParams}`, {
+  const weatherResponse = await fetchResponse(
+    `https://api.open-meteo.com/v1/forecast?${weatherParams}`,
     signal,
-  });
+  );
   if (!weatherResponse.ok) {
     throw new Error('The weather service is unavailable. Please try again.');
   }

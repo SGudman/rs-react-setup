@@ -194,6 +194,31 @@ describe('Saved-location refresh', () => {
   });
 });
 
+describe('Saved-location errors', () => {
+  it('shows a friendly message when a saved-city refresh fails', async () => {
+    const user = userEvent.setup();
+    vi.mocked(searchWeather).mockResolvedValue(weatherResult('Minsk'));
+    vi.mocked(fetchCurrentWeather).mockRejectedValue(
+      new Error('The weather service is unavailable. Please try again.'),
+    );
+    render(<App />);
+
+    await user.type(screen.getByRole('textbox', { name: /city/iu }), 'Minsk');
+    await user.click(screen.getByRole('button', { name: /search/iu }));
+    await screen.findByRole('heading', { name: 'Minsk' });
+    await user.click(screen.getByRole('button', { name: /save location/iu }));
+    const savedCity = within(screen.getByRole('region', { name: 'Saved locations' })).getByRole(
+      'listitem',
+      { name: 'Minsk saved weather' },
+    );
+
+    await user.click(within(savedCity).getByRole('button', { name: /refresh minsk/iu }));
+    expect(await within(savedCity).findByRole('alert')).toHaveTextContent(
+      'The weather service is unavailable. Please try again.',
+    );
+  });
+});
+
 describe('Unmount cleanup', () => {
   it('aborts the search when the component unmounts', async () => {
     const user = userEvent.setup();
