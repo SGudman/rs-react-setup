@@ -19,13 +19,14 @@ describe('searchWeather', () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(response({ results: [location] }))
-      .mockResolvedValueOnce(response({ current: { temperature_2m: 10 } }));
+      .mockResolvedValueOnce(response({ current: { temperature_2m: 10, weather_code: 3 } }));
     vi.stubGlobal('fetch', fetchMock);
 
     const controller = new AbortController();
     const result = await searchWeather({ city: ' Minsk ', units }, controller.signal);
 
-    expect(result).toEqual({ ...location, temperature: 10, units });
+    expect(result).toMatchObject({ ...location, temperature: 10, weatherCode: 3, units });
+    expect(result.fetchedAt).toEqual(expect.any(Number));
     expect(fetchMock.mock.calls[0][1]).toEqual({ signal: controller.signal });
     expect(fetchMock.mock.calls[1][1]).toEqual({ signal: controller.signal });
     const locationUrl = new URL(fetchMock.mock.calls[0][0] as string);
@@ -35,6 +36,7 @@ describe('searchWeather', () => {
     expect(weatherUrl.searchParams.get('latitude')).toBe('53.9');
     expect(weatherUrl.searchParams.get('longitude')).toBe('27.56');
     expect(weatherUrl.searchParams.get('temperature_unit')).toBe(temperatureUnit);
+    expect(weatherUrl.searchParams.get('current')).toBe('temperature_2m,weather_code');
   });
 });
 

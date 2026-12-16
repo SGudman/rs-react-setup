@@ -95,3 +95,20 @@
 - **Decision & justification:** Use `useReducer` because adding and removing locations and updating each location's `idle → loading → success/error` lifecycle are related transitions. A pure reducer keeps those updates centralized and testable. Network requests will remain in effects; the reducer will only update state.
 - **Concepts explained:** `dispatch` sends an action to the reducer, which returns the next state; this choice is about coordinating transitions, not the number of cities.
 - **TODO:** Connect the reducer to the saved-locations list, then add per-location refresh effects and mocked tests. Persistence remains for Feature 5.
+
+## 2026-12-15 — Saved temperature units
+
+- **Did:** Decided how the selected search units map to the saved temperature and chose the first test priorities.
+- **Options considered:** Fetch in the selected units and convert Fahrenheit to Celsius when saving or updating; always fetch Celsius and convert only for Fahrenheit display.
+- **Decision & justification:** Fetch in the selected units and convert Fahrenheit to Celsius when saving or updating. The selected units are needed for the request, while the assignment requires the saved temperature to be stored in Celsius.
+- **Concepts explained:** The requested temperature units and the saved `tempC` value serve different purposes.
+- **Skills used:** /options, /test-ideas, /log-decision
+- **TODO:** Connect the reducer to `App`, save and remove locations, and refresh each location independently. Test saving, Imperial-to-Celsius conversion, and one-location refresh. Persistence remains for Feature 5.
+
+## 2026-12-16 — Connect saved locations
+
+- **Did:** Connected the reducer to `App` to save and remove the current result, display saved locations, and refresh each location independently. Added weather code and fetch time to API results; saved temperatures are stored in Celsius and displayed in each location's selected units.
+- **Options considered:** Applied the preceding decision: request the selected units and convert Fahrenheit to Celsius when saving or refreshing, rather than always requesting Celsius.
+- **Decision & justification:** Keep the selected units for API requests and store cached temperatures in Celsius because the assignment requires both.
+- **Concepts explained:** Each saved location owns its fetch status; its effect starts on refresh and aborts on removal/unmount. Celsius is the stored value, while the saved unit controls display conversion.
+- **TODO:** Add persistence with `useLocalStorage` in Feature 5; complete remaining tests and final coverage checks.

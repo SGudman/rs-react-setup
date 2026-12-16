@@ -6,6 +6,8 @@ export interface WeatherResult {
   latitude: number;
   longitude: number;
   temperature: number;
+  weatherCode: number;
+  fetchedAt: number;
   units: SearchRequest['units'];
 }
 
@@ -23,7 +25,14 @@ interface GeocodingResponse {
 interface ForecastResponse {
   current?: {
     temperature_2m?: number;
+    weather_code?: number;
   };
+}
+
+export interface WeatherReading {
+  temperature: number;
+  weatherCode: number;
+  fetchedAt: number;
 }
 
 async function searchCity(name: string, signal: AbortSignal): Promise<Location> {
@@ -50,15 +59,15 @@ async function searchCity(name: string, signal: AbortSignal): Promise<Location> 
   return location;
 }
 
-async function fetchCurrentWeather(
-  location: Location,
+export async function fetchCurrentWeather(
+  location: Pick<Location, 'latitude' | 'longitude'>,
   units: SearchRequest['units'],
   signal: AbortSignal,
-): Promise<number> {
+): Promise<WeatherReading> {
   const weatherParams = new URLSearchParams({
     latitude: String(location.latitude),
     longitude: String(location.longitude),
-    current: 'temperature_2m',
+    current: 'temperature_2m,weather_code',
     temperature_unit: units === 'metric' ? 'celsius' : 'fahrenheit',
   });
   const weatherResponse = await fetch(`https://api.open-meteo.com/v1/forecast?${weatherParams}`, {
@@ -69,11 +78,18 @@ async function fetchCurrentWeather(
   }
 
   const weather = (await weatherResponse.json()) as ForecastResponse;
-  if (typeof weather.current?.temperature_2m !== 'number') {
+  if (
+    typeof weather.current?.temperature_2m !== 'number' ||
+    typeof weather.current.weather_code !== 'number'
+  ) {
     throw new TypeError('The weather service is unavailable. Please try again.');
   }
 
-  return weather.current.temperature_2m;
+  return {
+    temperature: weather.current.temperature_2m,
+    weatherCode: weather.current.weather_code,
+    fetchedAt: Date.now(),
+  };
 }
 
 export async function searchWeather(
@@ -81,7 +97,7 @@ export async function searchWeather(
   signal: AbortSignal,
 ): Promise<WeatherResult> {
   const location = await searchCity(search.city, signal);
-  const temperature = await fetchCurrentWeather(location, search.units, signal);
+  const weather = await fetchCurrentWeather(location, search.units, signal);
 
-  return { ...location, temperature, units: search.units };
+  return { ...location, ...weather, units: search.units };
 }
