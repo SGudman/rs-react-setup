@@ -61,3 +61,12 @@
 - **Decision & justification:** Keep `city` and `units` inside `SearchForm` and pass them to `App` through a callback prop on submit, because `App` needs the submitted values for searching, not every draft change.
 - **Concepts explained:** A callback prop lets a child report a submitted value to its parent; local state can retain draft input until submission.
 - **TODO:** Determine the Open-Meteo request parameters, then implement the first weather request with loading, result, error, effect cleanup, and mocked network tests.
+
+## 2026-12-13 — Request city coordinates and current weather
+
+- **Did:** Added an Open-Meteo search split into city lookup and current-temperature requests, with network-mocked tests. The search is not yet connected to the interface.
+- **Options considered:** Select the first city match or provide a choice of matching cities; use the recommended Open-Meteo API or another key-free service.
+- **Decision & justification:** Use Open-Meteo and the first match for a simpler first version without a city-selection interface. Request temperature in the units selected for the search.
+- **Concepts explained:** Discussed the flow from city name to coordinates and current weather, including checking the response before reading its data.
+- **Skills used:** /explain, /test-ideas
+- **TODO:** Connect the first search through useEffect and show loading, results, and errors; protect against obsolete requests. Saved locations and their tests remain for later.

@@ -1,0 +1,64 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { searchWeather } from './weatherApi';
+
+const location = { name: 'Minsk', country: 'Belarus', latitude: 53.9, longitude: 27.56 };
+
+function response(data: unknown, ok = true) {
+  return { ok, json: () => Promise.resolve(data) };
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('searchWeather', () => {
+  it.each([
+    ['metric', 'celsius'],
+    ['imperial', 'fahrenheit'],
+  ] as const)('requests weather in %s units', async (units, temperatureUnit) => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(response({ results: [location] }))
+      .mockResolvedValueOnce(response({ current: { temperature_2m: 10 } }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await searchWeather({ city: ' Minsk ', units });
+
+    expect(result).toEqual({ ...location, temperature: 10, units });
+    const locationUrl = new URL(fetchMock.mock.calls[0][0] as string);
+    expect(locationUrl.searchParams.get('name')).toBe('Minsk');
+    expect(locationUrl.searchParams.get('count')).toBe('1');
+    const weatherUrl = new URL(fetchMock.mock.calls[1][0] as string);
+    expect(weatherUrl.searchParams.get('latitude')).toBe('53.9');
+    expect(weatherUrl.searchParams.get('longitude')).toBe('27.56');
+    expect(weatherUrl.searchParams.get('temperature_unit')).toBe(temperatureUnit);
+  });
+
+  it('reports a missing city without requesting weather', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(response({}));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(searchWeather({ city: 'Missing', units: 'metric' })).rejects.toThrow(
+      'No matching city was found',
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports a service failure', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({}, false)));
+
+    await expect(searchWeather({ city: 'Minsk', units: 'metric' })).rejects.toThrow(
+      'weather service is unavailable',
+    );
+  });
+
+  it('does not request an empty city', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(searchWeather({ city: ' ', units: 'metric' })).rejects.toThrow(
+      'Enter a city name',
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
