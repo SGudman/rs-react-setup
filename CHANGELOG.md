@@ -87,3 +87,11 @@
 - **Concepts explained:** An effect cleanup runs before the next effect and on unmount; an abort signal communicates cancellation to `fetch`.
 - **Skills used:** /explain, /hooks-review
 - **TODO:** Apply the same request lifecycle to saved-city refreshes later; complete the remaining tests and coverage checks.
+
+## 2026-12-15 — Choose state management for saved locations
+
+- **Did:** Chose `useReducer` for the saved-locations collection and added a pure reducer with unit tests; the list is not yet connected to the interface.
+- **Options considered:** Manage the list with `useState` updater functions or use `useReducer` with explicit actions.
+- **Decision & justification:** Use `useReducer` because adding and removing locations and updating each location's `idle → loading → success/error` lifecycle are related transitions. A pure reducer keeps those updates centralized and testable. Network requests will remain in effects; the reducer will only update state.
+- **Concepts explained:** `dispatch` sends an action to the reducer, which returns the next state; this choice is about coordinating transitions, not the number of cities.
+- **TODO:** Connect the reducer to the saved-locations list, then add per-location refresh effects and mocked tests. Persistence remains for Feature 5.
