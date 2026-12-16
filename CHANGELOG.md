@@ -78,3 +78,12 @@
 - **Decision & justification:** Use one `useState` object for the related search values to keep updates straightforward.
 - **Concepts explained:** Discussed the search states and how they differ from a reducer for a future list of cities.
 - **TODO:** Protect against obsolete requests and clean up the effect; add saved locations later.
+
+## 2026-12-14 — Cancel obsolete weather searches
+
+- **Did:** Passed an `AbortSignal` through both Open-Meteo requests, aborted each search in the effect cleanup, and ignored results after cancellation. Added tests for a late old response and unmount cleanup.
+- **Options considered:** Abort an obsolete network request or let it finish and ignore its response.
+- **Decision & justification:** Use `AbortController` and check its signal before updating state, so obsolete requests are cancelled and cannot replace newer results or update an unmounted component.
+- **Concepts explained:** An effect cleanup runs before the next effect and on unmount; an abort signal communicates cancellation to `fetch`.
+- **Skills used:** /explain, /hooks-review
+- **TODO:** Apply the same request lifecycle to saved-city refreshes later; complete the remaining tests and coverage checks.

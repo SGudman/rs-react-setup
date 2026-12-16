@@ -22,9 +22,12 @@ describe('searchWeather', () => {
       .mockResolvedValueOnce(response({ current: { temperature_2m: 10 } }));
     vi.stubGlobal('fetch', fetchMock);
 
-    const result = await searchWeather({ city: ' Minsk ', units });
+    const controller = new AbortController();
+    const result = await searchWeather({ city: ' Minsk ', units }, controller.signal);
 
     expect(result).toEqual({ ...location, temperature: 10, units });
+    expect(fetchMock.mock.calls[0][1]).toEqual({ signal: controller.signal });
+    expect(fetchMock.mock.calls[1][1]).toEqual({ signal: controller.signal });
     const locationUrl = new URL(fetchMock.mock.calls[0][0] as string);
     expect(locationUrl.searchParams.get('name')).toBe('Minsk');
     expect(locationUrl.searchParams.get('count')).toBe('1');
@@ -33,32 +36,34 @@ describe('searchWeather', () => {
     expect(weatherUrl.searchParams.get('longitude')).toBe('27.56');
     expect(weatherUrl.searchParams.get('temperature_unit')).toBe(temperatureUnit);
   });
+});
 
+describe('searchWeather errors', () => {
   it('reports a missing city without requesting weather', async () => {
     const fetchMock = vi.fn().mockResolvedValue(response({}));
     vi.stubGlobal('fetch', fetchMock);
 
-    await expect(searchWeather({ city: 'Missing', units: 'metric' })).rejects.toThrow(
-      'No matching city was found',
-    );
+    await expect(
+      searchWeather({ city: 'Missing', units: 'metric' }, new AbortController().signal),
+    ).rejects.toThrow('No matching city was found');
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('reports a service failure', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({}, false)));
 
-    await expect(searchWeather({ city: 'Minsk', units: 'metric' })).rejects.toThrow(
-      'weather service is unavailable',
-    );
+    await expect(
+      searchWeather({ city: 'Minsk', units: 'metric' }, new AbortController().signal),
+    ).rejects.toThrow('weather service is unavailable');
   });
 
   it('does not request an empty city', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
 
-    await expect(searchWeather({ city: ' ', units: 'metric' })).rejects.toThrow(
-      'Enter a city name',
-    );
+    await expect(
+      searchWeather({ city: ' ', units: 'metric' }, new AbortController().signal),
+    ).rejects.toThrow('Enter a city name');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

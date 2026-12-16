@@ -26,7 +26,7 @@ interface ForecastResponse {
   };
 }
 
-async function searchCity(name: string): Promise<Location> {
+async function searchCity(name: string, signal: AbortSignal): Promise<Location> {
   const city = name.trim();
   if (!city) {
     throw new Error('Enter a city name.');
@@ -35,6 +35,7 @@ async function searchCity(name: string): Promise<Location> {
   const locationParams = new URLSearchParams({ name: city, count: '1' });
   const locationResponse = await fetch(
     `https://geocoding-api.open-meteo.com/v1/search?${locationParams}`,
+    { signal },
   );
   if (!locationResponse.ok) {
     throw new Error('The weather service is unavailable. Please try again.');
@@ -52,6 +53,7 @@ async function searchCity(name: string): Promise<Location> {
 async function fetchCurrentWeather(
   location: Location,
   units: SearchRequest['units'],
+  signal: AbortSignal,
 ): Promise<number> {
   const weatherParams = new URLSearchParams({
     latitude: String(location.latitude),
@@ -59,7 +61,9 @@ async function fetchCurrentWeather(
     current: 'temperature_2m',
     temperature_unit: units === 'metric' ? 'celsius' : 'fahrenheit',
   });
-  const weatherResponse = await fetch(`https://api.open-meteo.com/v1/forecast?${weatherParams}`);
+  const weatherResponse = await fetch(`https://api.open-meteo.com/v1/forecast?${weatherParams}`, {
+    signal,
+  });
   if (!weatherResponse.ok) {
     throw new Error('The weather service is unavailable. Please try again.');
   }
@@ -72,9 +76,12 @@ async function fetchCurrentWeather(
   return weather.current.temperature_2m;
 }
 
-export async function searchWeather(search: SearchRequest): Promise<WeatherResult> {
-  const location = await searchCity(search.city);
-  const temperature = await fetchCurrentWeather(location, search.units);
+export async function searchWeather(
+  search: SearchRequest,
+  signal: AbortSignal,
+): Promise<WeatherResult> {
+  const location = await searchCity(search.city, signal);
+  const temperature = await fetchCurrentWeather(location, search.units, signal);
 
   return { ...location, temperature, units: search.units };
 }

@@ -8,6 +8,20 @@ interface SearchState {
   error: string | null;
 }
 
+function WeatherDetails({ data }: { data: WeatherResult }) {
+  return (
+    <section aria-label="Current weather">
+      <h2>
+        {data.name}
+        {data.country && `, ${data.country}`}
+      </h2>
+      <p>
+        Temperature: {data.temperature} °{data.units === 'metric' ? 'C' : 'F'}
+      </p>
+    </section>
+  );
+}
+
 export function App() {
   const [submittedSearch, setSubmittedSearch] = useState<SearchRequest | null>(null);
   const [searchState, setSearchState] = useState<SearchState>({
@@ -19,12 +33,19 @@ export function App() {
   useEffect(() => {
     if (!submittedSearch) return;
 
-    searchWeather(submittedSearch)
-      .then((data) => setSearchState({ data, loading: false, error: null }))
+    const controller = new AbortController();
+    searchWeather(submittedSearch, controller.signal)
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        setSearchState({ data, loading: false, error: null });
+      })
       .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
         const message = error instanceof Error ? error.message : 'Something went wrong.';
         setSearchState({ data: null, loading: false, error: message });
       });
+
+    return () => controller.abort();
   }, [submittedSearch]);
 
   return (
@@ -38,18 +59,7 @@ export function App() {
       />
       {searchState.loading && <output>Loading weather...</output>}
       {searchState.error && <p role="alert">{searchState.error}</p>}
-      {searchState.data && (
-        <section aria-label="Current weather">
-          <h2>
-            {searchState.data.name}
-            {searchState.data.country && `, ${searchState.data.country}`}
-          </h2>
-          <p>
-            Temperature: {searchState.data.temperature} °
-            {searchState.data.units === 'metric' ? 'C' : 'F'}
-          </p>
-        </section>
-      )}
+      {searchState.data && <WeatherDetails data={searchState.data} />}
     </main>
   );
 }
