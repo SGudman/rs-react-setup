@@ -70,3 +70,11 @@
 - **Concepts explained:** Discussed the flow from city name to coordinates and current weather, including checking the response before reading its data.
 - **Skills used:** /explain, /test-ideas
 - **TODO:** Connect the first search through useEffect and show loading, results, and errors; protect against obsolete requests. Saved locations and their tests remain for later.
+
+## 2026-12-14 — Connect the first weather search
+
+- **Did:** Connected submitted searches to the weather API with `useEffect` and added loading, result, and error displays with mocked tests.
+- **Options considered:** Store loading, data, and error separately or together in one state object.
+- **Decision & justification:** Use one `useState` object for the related search values to keep updates straightforward.
+- **Concepts explained:** Discussed the search states and how they differ from a reducer for a future list of cities.
+- **TODO:** Protect against obsolete requests and clean up the effect; add saved locations later.
