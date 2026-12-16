@@ -45,3 +45,11 @@
 - **Decision & justification:** Use form submission so it works with both the button and Enter; use `preventDefault()` to prevent the page from reloading. The test uses `fireEvent` to check the specific submit-event property `defaultPrevented`; browser interaction was separately checked manually.
 - **Concepts explained:** The test finds the City input by its label, then its closest form; if no form is found, the test stops with an error. It dispatches a submit event and checks that the handler prevented the browser's default action.
 - **TODO:** Add the units selector (`metric` / `imperial`) before implementing the weather request.
+
+## 2026-12-12 — Controlled units selector
+
+- **Did:** Added a controlled `metric` / `imperial` selector beside Search, defaulting to `metric` (°C), and a test for its initial value, options, and selection change. The selected units are not yet used by a weather request or stored with a city.
+- **Options considered:** Keep the selection in React state or read it from the form when submitted.
+- **Decision & justification:** Use a controlled selector with `useState` and default to `metric` (°C), so React knows the selected unit, as it does for the entered city. In tests, use `userEvent` for user actions and `fireEvent` to check a specific event property.
+- **Concepts explained:** A controlled selector displays and updates its selected value through React state. The selector test simulates choosing an option with `userEvent`.
+- **TODO:** Apply the selected units to the weather search and store them with the saved city.
