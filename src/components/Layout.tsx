@@ -5,7 +5,7 @@ export function Layout() {
     <>
       <header>
         <nav>
-          <NavLink to="/">Catalog</NavLink>
+          <NavLink to="/?page=1">Catalog</NavLink>
           <NavLink to="/about">About</NavLink>
         </nav>
       </header>

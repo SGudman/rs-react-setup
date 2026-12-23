@@ -31,3 +31,19 @@
 - **Decision & justification:** Nested inside `Layout`, as set in the step plan, so navigation stays available on unknown addresses.
 - **Concepts explained:** `path="*"` matches any address that no sibling route matched; as a child of `Layout` it renders inside the shared layout. `Link` navigates inside the app without a page reload; external links use a plain `<a>`.
 - **TODO:** E2E for About and 404 is not extended here (Feature 9). The unit-test strategy (what to test, network mocking) is still an open §4 decision for Feature 8. Next: Feature 3 (list with URL-synced pagination), per the recap order.
+
+## 2026-12-20 — Unit-test strategy
+
+- **Did:** Recorded the unit-test strategy; it applies starting with Feature 3, part A.
+- **Options considered:** Mocking the network by replacing `fetch` with `vi.stubGlobal` vs MSW; criteria: app size, a single API, an extra dependency. Reading: `docs/README.md` → Vitest / RTL.
+- **Decision & justification:** Unit/RTL tests are written with each feature (routes, pagination, search, detail, loading and errors) and check visible behavior and the URL. `fetch` is replaced with `vi.stubGlobal`, with no new dependency, because the app is small and uses one API. E2E covers the main user journeys on the built app. Each feature gets a few simple tests of its main behavior; the coverage target is the task's threshold of 80%, not 100%, and rare cases are not covered.
+- **Concepts explained:** `vi.stubGlobal` swaps the global `fetch` for a mock and `vi.unstubAllGlobals` restores it after each test.
+- **TODO:** Next: Feature 3 (List with URL-synced pagination), with its unit tests. Before Feature 9 (End-to-end tests): choose which user journeys to cover and how to organize the specs.
+
+## 2026-12-20 — Feature 3, part A: list loaded by the URL page
+
+- **Did:** Added `src/api/characters.ts` (typed `fetchCharactersPage` for `https://rickandmortyapi.com/api/character?page=N`, `ApiError` for non-ok responses); `CatalogPage` reads `page` from `useSearchParams`, and renders a child with `key={page}` that loads it in `useEffect` with an `AbortController` and shows loading, error or the card list (`CharacterList`); a missing or invalid `page` (not a safe integer ≥ 1) is replaced with `page=1` before any request, keeping other parameters; a page beyond the last one shows "Page N does not exist."; the Catalog links in `Layout` and on the 404 page point to `/?page=1`; unit tests follow the unit-test strategy above: catalog tests are in `src/pages/CatalogPage.test.tsx`, shared helpers in `src/test/helpers.tsx`.
+- **Options considered:** Invalid `page` redirected with `<Navigate replace>` during render vs `navigate()` inside an effect; criterion: no request before the URL is valid. Load state: a child component keyed by page, vs a result tagged with its page, vs resetting state inside the effect.
+- **Decision & justification:** Declarative `<Navigate replace>`. A late response is dropped by `abort()` and the `signal.aborted` check; `key={page}` resets the state, so a new URL never shows the previous page's data.
+- **Concepts explained:** `useSearchParams` makes the URL the only source of the page; an effect's cleanup with `AbortController` cancels the previous request when the page changes; `<Navigate replace>` changes the address without adding a history entry.
+- **TODO:** Next: finish Feature 3: pagination controls, visible after data loads, with the current page in the URL always matching the visible page. Then Feature 5 (Search reflected in the URL), including the Feature 3 requirement that changing the search resets the page to 1; then Feature 4 (Master-detail via `Outlet`).

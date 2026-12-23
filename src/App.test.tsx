@@ -1,42 +1,47 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
-import { App } from './App';
+import { afterEach, beforeEach, vi, type Mock } from 'vitest';
+import { currentLocation, mockFetch, renderAt } from './test/helpers';
 
-function renderAt(path: string) {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
-  );
-}
+let fetchMock: Mock<typeof fetch>;
 
-describe('App routing', () => {
-  it('renders the catalog page inside the layout at /', () => {
-    renderAt('/');
+beforeEach(() => {
+  fetchMock = mockFetch();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('layout and navigation', () => {
+  it('renders the catalog page inside the layout at /?page=1', async () => {
+    renderAt('/?page=1');
 
     expect(screen.getByRole('navigation')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Catalog' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'About' })).not.toBeInTheDocument();
+    expect(await screen.findByText('Rick Sanchez')).toBeInTheDocument();
   });
 
-  it('renders the about page inside the layout at /about', () => {
+  it('renders the about page inside the layout at /about without loading characters', () => {
     renderAt('/about');
 
     expect(screen.getByRole('navigation')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'About' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Catalog' })).not.toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('navigates to about from the layout link', async () => {
     const user = userEvent.setup();
-    renderAt('/');
+    renderAt('/?page=1');
+    await screen.findByText('Rick Sanchez');
 
     await user.click(screen.getByRole('link', { name: 'About' }));
 
     expect(screen.getByRole('heading', { name: 'About' })).toBeInTheDocument();
   });
+});
 
+describe('about and 404 pages', () => {
   it('shows the author and course links on the about page', () => {
     renderAt('/about');
 
@@ -57,13 +62,13 @@ describe('App routing', () => {
     expect(screen.getByRole('heading', { name: '404: Page not found' })).toBeInTheDocument();
   });
 
-  it('returns to the catalog from the 404 page link', async () => {
+  it('returns to the catalog page 1 from the 404 page link', async () => {
     const user = userEvent.setup();
     renderAt('/unknown/address');
 
     await user.click(screen.getByRole('link', { name: 'Back to the catalog' }));
 
-    expect(screen.getByRole('heading', { name: 'Catalog' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: '404: Page not found' })).not.toBeInTheDocument();
+    expect(await screen.findByText('Rick Sanchez')).toBeInTheDocument();
+    expect(currentLocation()).toBe('/?page=1');
   });
 });
