@@ -27,9 +27,14 @@ export class ApiError extends Error {
 
 export async function fetchCharactersPage(
   page: number,
+  search: string,
   signal?: AbortSignal,
 ): Promise<CharactersPage> {
-  const response = await fetch(`${CHARACTERS_URL}?page=${page}`, { signal });
+  const query = new URLSearchParams({ page: String(page) });
+  if (search) {
+    query.set('name', search);
+  }
+  const response = await fetch(`${CHARACTERS_URL}?${query.toString()}`, { signal });
   if (!response.ok) {
     throw new ApiError(response.status);
   }

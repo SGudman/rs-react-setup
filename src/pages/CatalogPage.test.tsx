@@ -79,3 +79,33 @@ describe('catalog pagination', () => {
     expect(currentLocation()).toBe('/?search=rick&page=2');
   });
 });
+
+describe('catalog search', () => {
+  it('searches from page 2 and resets to page 1', async () => {
+    const user = userEvent.setup();
+    renderAt('/?page=2');
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search by name' }), 'rick');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+
+    expect(currentLocation()).toBe('/?page=1&search=rick');
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      `${CHARACTERS_URL}?page=1&name=rick`,
+      expect.anything(),
+    );
+  });
+
+  it('fills the field from the URL', () => {
+    renderAt('/?page=1&search=rick');
+
+    expect(screen.getByRole('searchbox')).toHaveValue('rick');
+  });
+
+  it('says when nothing was found', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(null, 404));
+
+    renderAt('/?page=1&search=nobody');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No characters found.');
+  });
+});

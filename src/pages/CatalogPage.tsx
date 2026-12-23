@@ -3,6 +3,7 @@ import { Navigate, useSearchParams } from 'react-router';
 import { ApiError, fetchCharactersPage, type Character } from '../api/characters';
 import { CharacterList } from '../components/CharacterList';
 import { Pagination } from '../components/Pagination';
+import { SearchForm } from '../components/SearchForm';
 import { withPage } from '../utils/withPage';
 
 type LoadState =
@@ -18,19 +19,19 @@ function parsePage(value: string | null): number | null {
   return Number.isSafeInteger(page) && page >= 1 ? page : null;
 }
 
-function errorMessage(error: unknown, page: number): string {
+function errorMessage(error: unknown, page: number, search: string): string {
   if (error instanceof ApiError && error.status === 404) {
-    return `Page ${page} does not exist.`;
+    return search && page === 1 ? 'No characters found.' : `Page ${page} does not exist.`;
   }
   return 'Could not load characters. Please try again later.';
 }
 
-function CharactersSection({ page }: { page: number }) {
+function CharactersSection({ page, search }: { page: number; search: string }) {
   const [state, setState] = useState<LoadState>({ status: 'loading' });
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchCharactersPage(page, controller.signal)
+    fetchCharactersPage(page, search, controller.signal)
       .then((data) => {
         if (!controller.signal.aborted) {
           setState({ status: 'success', characters: data.results, pages: data.info.pages });
@@ -38,13 +39,13 @@ function CharactersSection({ page }: { page: number }) {
       })
       .catch((error: unknown) => {
         if (!controller.signal.aborted) {
-          setState({ status: 'error', message: errorMessage(error, page) });
+          setState({ status: 'error', message: errorMessage(error, page, search) });
         }
       });
     return () => {
       controller.abort();
     };
-  }, [page]);
+  }, [page, search]);
 
   if (state.status === 'loading') {
     return <p>Loading characters…</p>;
@@ -63,14 +64,16 @@ function CharactersSection({ page }: { page: number }) {
 export function CatalogPage() {
   const [searchParams] = useSearchParams();
   const page = parsePage(searchParams.get('page'));
+  const search = searchParams.get('search') ?? '';
 
   return (
     <section>
       <h1>Catalog</h1>
+      <SearchForm />
       {page === null ? (
         <Navigate replace to={{ search: withPage(searchParams, 1) }} />
       ) : (
-        <CharactersSection key={page} page={page} />
+        <CharactersSection key={`${page}-${search}`} page={page} search={search} />
       )}
     </section>
   );

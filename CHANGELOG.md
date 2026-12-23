@@ -55,3 +55,11 @@
 - **Decision & justification:** "Previous"/"Next" without a list of page numbers, as set in the step plan. `Link`, so each page has a real address and works with the browser history.
 - **Concepts explained:** `Link` with only a `search` value changes the query of the current path; the page comes from the URL and the total from `info.pages`.
 - **TODO:** Next: Feature 5 (Search reflected in the URL): a search control filters results and is reflected in the URL, and changing the search resets the page to 1 (Feature 3 requirement). Then Feature 4 (Master-detail via `Outlet`).
+
+## 2026-12-21 — Search in the URL (Feature 5)
+
+- **Did:** Added `SearchForm` (submit puts `search` in the URL and resets `page` to 1; empty text removes `search`); the request sends it as the API `name` parameter; a search with no results shows "No characters found."; three unit tests.
+- **Options considered:** Searching on form submit vs on every keystroke; an uncontrolled input filled from the URL vs a copy of the value in `useState`.
+- **Decision & justification:** Search on submit, so no request or history entry per letter. An uncontrolled input with `key={search}`, so the URL stays the only source, also after "Back".
+- **Concepts explained:** `setSearchParams` changes the query of the current page; `defaultValue` sets an input's initial value and a new `key` recreates the input when the URL changes.
+- **TODO:** Next: Feature 4 (Master-detail via `Outlet`): clicking an item opens a detail view beside the list, with a loading indicator and a close control; the URL reflects page + selected item.
