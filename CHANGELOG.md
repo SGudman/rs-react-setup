@@ -79,3 +79,11 @@
 - **Decision & justification:** We tried the real API first, but none of 8 runs fully passed. The API limits frequent requests (a separate curl check got 429), which is the likely cause. Without avatars it got better, but one of five runs in a row still failed (6 of 6 passed with pauses). Replaced responses give the same result every time and let a test check that the list changed. This still meets the task: the tests run against the built app, and the task does not require the real API. Downside: these tests do not check the real API; we will check it by hand after the deploy. One file, because the app is small.
 - **Concepts explained:** `page.route` catches the page's requests, and `route.fulfill` answers them with our data.
 - **TODO:** Next: deploy the app with the SPA fallback to `index.html` and add the live link to the PR description (Technical Requirements, 5). Check the real API by hand on the deployed app.
+
+## 2026-12-23 — Deployment with SPA fallback
+
+- **Did:** Added `vercel.json` that sends every address to `index.html`.
+- **Options considered:** Vercel vs Netlify vs GitHub Pages; the Vercel project of Task 1 vs a separate project.
+- **Decision & justification:** Vercel, because Task 1 is already there, the app opens from the root `/`, and the fallback is one small file. A separate project, so the live link of Task 1 keeps showing Task 1.
+- **Concepts explained:** On a direct visit to `/character/1` the server looks for such a file and answers 404. The fallback returns `index.html`, and then React Router shows the right page.
+- **TODO:** Next: open nested URLs, reload them and check the real API by hand on the live site, then add the live link to the PR description (Technical Requirements, 5).
