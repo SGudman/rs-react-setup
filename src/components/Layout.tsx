@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router';
+import '../styles.css';
 
 export function Layout() {
   return (
