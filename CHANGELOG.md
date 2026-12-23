@@ -47,3 +47,11 @@
 - **Decision & justification:** Declarative `<Navigate replace>`. A late response is dropped by `abort()` and the `signal.aborted` check; `key={page}` resets the state, so a new URL never shows the previous page's data.
 - **Concepts explained:** `useSearchParams` makes the URL the only source of the page; an effect's cleanup with `AbortController` cancels the previous request when the page changes; `<Navigate replace>` changes the address without adding a history entry.
 - **TODO:** Next: finish Feature 3: pagination controls, visible after data loads, with the current page in the URL always matching the visible page. Then Feature 5 (Search reflected in the URL), including the Feature 3 requirement that changing the search resets the page to 1; then Feature 4 (Master-detail via `Outlet`).
+
+## 2026-12-21 — Feature 3, part B: pagination controls
+
+- **Did:** Added `Pagination` ("Previous", "Page N of M", "Next" in `<nav aria-label="Pagination">`), shown with the list after the data loads; the links change only `page` and keep the other query parameters; "Previous" on the first page and "Next" on the last are plain text. The query-string helper is now `withPage`. Unit tests cover Next/Previous and keeping the other query parameters. The main menu is now labelled `Main` to tell it apart from the pagination nav.
+- **Options considered:** "Previous"/"Next" with "Page N of M" vs a list of page numbers. `Link` vs buttons calling `setSearchParams`.
+- **Decision & justification:** "Previous"/"Next" without a list of page numbers, as set in the step plan. `Link`, so each page has a real address and works with the browser history.
+- **Concepts explained:** `Link` with only a `search` value changes the query of the current path; the page comes from the URL and the total from `info.pages`.
+- **TODO:** Next: Feature 5 (Search reflected in the URL): a search control filters results and is reflected in the URL, and changing the search resets the page to 1 (Feature 3 requirement). Then Feature 4 (Master-detail via `Outlet`).

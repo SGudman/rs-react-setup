@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router';
 import { ApiError, fetchCharactersPage, type Character } from '../api/characters';
 import { CharacterList } from '../components/CharacterList';
+import { Pagination } from '../components/Pagination';
+import { withPage } from '../utils/withPage';
 
 type LoadState =
   | { status: 'loading' }
-  | { status: 'success'; characters: Character[] }
+  | { status: 'success'; characters: Character[]; pages: number }
   | { status: 'error'; message: string };
 
 function parsePage(value: string | null): number | null {
@@ -23,12 +25,6 @@ function errorMessage(error: unknown, page: number): string {
   return 'Could not load characters. Please try again later.';
 }
 
-function withFirstPage(searchParams: URLSearchParams): string {
-  const search = new URLSearchParams(searchParams);
-  search.set('page', '1');
-  return `?${search.toString()}`;
-}
-
 function CharactersSection({ page }: { page: number }) {
   const [state, setState] = useState<LoadState>({ status: 'loading' });
 
@@ -37,7 +33,7 @@ function CharactersSection({ page }: { page: number }) {
     fetchCharactersPage(page, controller.signal)
       .then((data) => {
         if (!controller.signal.aborted) {
-          setState({ status: 'success', characters: data.results });
+          setState({ status: 'success', characters: data.results, pages: data.info.pages });
         }
       })
       .catch((error: unknown) => {
@@ -56,7 +52,12 @@ function CharactersSection({ page }: { page: number }) {
   if (state.status === 'error') {
     return <p role="alert">{state.message}</p>;
   }
-  return <CharacterList characters={state.characters} />;
+  return (
+    <>
+      <CharacterList characters={state.characters} />
+      <Pagination page={page} pages={state.pages} />
+    </>
+  );
 }
 
 export function CatalogPage() {
@@ -67,7 +68,7 @@ export function CatalogPage() {
     <section>
       <h1>Catalog</h1>
       {page === null ? (
-        <Navigate replace to={{ search: withFirstPage(searchParams) }} />
+        <Navigate replace to={{ search: withPage(searchParams, 1) }} />
       ) : (
         <CharactersSection key={page} page={page} />
       )}

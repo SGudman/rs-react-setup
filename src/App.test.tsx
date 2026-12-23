@@ -17,7 +17,7 @@ describe('layout and navigation', () => {
   it('renders the catalog page inside the layout at /?page=1', async () => {
     renderAt('/?page=1');
 
-    expect(screen.getByRole('navigation')).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Catalog' })).toBeInTheDocument();
     expect(await screen.findByText('Rick Sanchez')).toBeInTheDocument();
   });
@@ -25,7 +25,7 @@ describe('layout and navigation', () => {
   it('renders the about page inside the layout at /about without loading characters', () => {
     renderAt('/about');
 
-    expect(screen.getByRole('navigation')).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'About' })).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -58,7 +58,7 @@ describe('about and 404 pages', () => {
   it('shows the 404 page inside the layout for an unknown address', () => {
     renderAt('/unknown/address');
 
-    expect(screen.getByRole('navigation')).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: '404: Page not found' })).toBeInTheDocument();
   });
 

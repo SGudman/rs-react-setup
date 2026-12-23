@@ -4,7 +4,7 @@ export function Layout() {
   return (
     <>
       <header>
-        <nav>
+        <nav aria-label="Main">
           <NavLink to="/?page=1">Catalog</NavLink>
           <NavLink to="/about">About</NavLink>
         </nav>

@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, vi, type Mock } from 'vitest';
 import {
   CHARACTERS_URL,
@@ -52,5 +53,29 @@ describe('catalog page', () => {
     renderAt('/?page=1');
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not load characters.');
+  });
+});
+
+describe('catalog pagination', () => {
+  it('moves with Next and Previous', async () => {
+    const user = userEvent.setup();
+    renderAt('/?page=1');
+
+    await user.click(await screen.findByRole('link', { name: 'Next' }));
+    expect(await screen.findByText('Page 2 of 42')).toBeInTheDocument();
+    expect(currentLocation()).toBe('/?page=2');
+
+    await user.click(screen.getByRole('link', { name: 'Previous' }));
+    expect(await screen.findByText('Page 1 of 42')).toBeInTheDocument();
+    expect(currentLocation()).toBe('/?page=1');
+  });
+
+  it('keeps the search parameter when changing the page', async () => {
+    const user = userEvent.setup();
+    renderAt('/?search=rick&page=1');
+
+    await user.click(await screen.findByRole('link', { name: 'Next' }));
+
+    expect(currentLocation()).toBe('/?search=rick&page=2');
   });
 });
