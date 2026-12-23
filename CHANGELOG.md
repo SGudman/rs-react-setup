@@ -63,3 +63,11 @@
 - **Decision & justification:** Search on submit, so no request or history entry per letter. An uncontrolled input with `key={search}`, so the URL stays the only source, also after "Back".
 - **Concepts explained:** `setSearchParams` changes the query of the current page; `defaultValue` sets an input's initial value and a new `key` recreates the input when the URL changes.
 - **TODO:** Next: Feature 4 (Master-detail via `Outlet`): clicking an item opens a detail view beside the list, with a loading indicator and a close control; the URL reflects page + selected item.
+
+## 2026-12-21 — Master-detail (Feature 4)
+
+- **Did:** The catalog route `/` got a child `character/:id`, rendered through `<Outlet />` beside the list. Added `fetchCharacter` and `CharacterDetail` (loading, error, image, name, status, species, "Close" link); character names link to the detail and keep `page` and `search`; one small `styles.css` (flex and grid) keeps the page readable, puts the detail beside the list and above it on phones; five unit tests.
+- **Options considered:** `<Outlet />` outside the keyed list loader vs inside it. Keeping the detail open vs closing it when the page or search changes.
+- **Decision & justification:** `<Outlet />` outside the keyed loader, so the list and the detail do not reload each other. The detail stays open on page change and new search and closes only with "Close".
+- **Concepts explained:** A nested route renders in its parent's `<Outlet />`; `useParams` reads `:id` from the path; a new `key` resets the detail's state for another character.
+- **TODO:** Next: Feature 8 (Unit tests): check that routing, pagination and the detail view are covered and add missing simple tests; then Feature 9 (End-to-end tests): choose the user journeys and spec structure first.

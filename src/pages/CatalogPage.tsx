@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Navigate, useSearchParams } from 'react-router';
+import { Navigate, Outlet, useSearchParams } from 'react-router';
 import { ApiError, fetchCharactersPage, type Character } from '../api/characters';
 import { CharacterList } from '../components/CharacterList';
 import { Pagination } from '../components/Pagination';
@@ -70,11 +70,16 @@ export function CatalogPage() {
     <section>
       <h1>Catalog</h1>
       <SearchForm />
-      {page === null ? (
-        <Navigate replace to={{ search: withPage(searchParams, 1) }} />
-      ) : (
-        <CharactersSection key={`${page}-${search}`} page={page} search={search} />
-      )}
+      <div className="catalog-columns">
+        <div className="catalog-list">
+          {page === null ? (
+            <Navigate replace to={{ search: withPage(searchParams, 1) }} />
+          ) : (
+            <CharactersSection key={`${page}-${search}`} page={page} search={search} />
+          )}
+        </div>
+        <Outlet />
+      </div>
     </section>
   );
 }

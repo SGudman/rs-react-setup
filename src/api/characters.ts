@@ -40,3 +40,11 @@ export async function fetchCharactersPage(
   }
   return (await response.json()) as CharactersPage;
 }
+
+export async function fetchCharacter(id: string, signal?: AbortSignal): Promise<Character> {
+  const response = await fetch(`${CHARACTERS_URL}/${encodeURIComponent(id)}`, { signal });
+  if (!response.ok) {
+    throw new ApiError(response.status);
+  }
+  return (await response.json()) as Character;
+}

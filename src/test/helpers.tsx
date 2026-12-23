@@ -25,9 +25,11 @@ export function jsonResponse(body: unknown, status = 200): Response {
 }
 
 export function mockFetch() {
-  const fetchMock = vi.fn<typeof fetch>(() =>
-    Promise.resolve(jsonResponse({ info: { pages: 42 }, results: [rick, morty] })),
-  );
+  const fetchMock = vi.fn<typeof fetch>((input) => {
+    const isOneCharacter = /\/character\/\d+$/u.test(String(input));
+    const body = isOneCharacter ? rick : { info: { pages: 42 }, results: [rick, morty] };
+    return Promise.resolve(jsonResponse(body));
+  });
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 }
