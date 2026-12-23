@@ -71,3 +71,11 @@
 - **Decision & justification:** `<Outlet />` outside the keyed loader, so the list and the detail do not reload each other. The detail stays open on page change and new search and closes only with "Close".
 - **Concepts explained:** A nested route renders in its parent's `<Outlet />`; `useParams` reads `:id` from the path; a new `key` resets the detail's state for another character.
 - **TODO:** Next: Feature 8 (Unit tests): check that routing, pagination and the detail view are covered and add missing simple tests; then Feature 9 (End-to-end tests): choose the user journeys and spec structure first.
+
+## 2026-12-23 — End-to-end tests (Feature 9)
+
+- **Did:** Added `e2e/catalog.spec.ts` with four tests: pagination, opening and closing a character, search, and the 404 page with its link back. API responses are replaced in `catalog.spec.ts`. Shortened the outdated comment in `e2e/example.spec.ts`.
+- **Options considered:** Real API vs real API without avatars vs replaced responses; one spec file with locators inside the tests vs page objects.
+- **Decision & justification:** We tried the real API first, but none of 8 runs fully passed. The API limits frequent requests (a separate curl check got 429), which is the likely cause. Without avatars it got better, but one of five runs in a row still failed (6 of 6 passed with pauses). Replaced responses give the same result every time and let a test check that the list changed. This still meets the task: the tests run against the built app, and the task does not require the real API. Downside: these tests do not check the real API; we will check it by hand after the deploy. One file, because the app is small.
+- **Concepts explained:** `page.route` catches the page's requests, and `route.fulfill` answers them with our data.
+- **TODO:** Next: deploy the app with the SPA fallback to `index.html` and add the live link to the PR description (Technical Requirements, 5). Check the real API by hand on the deployed app.
