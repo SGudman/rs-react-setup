@@ -100,3 +100,11 @@
 - **Decision & justification:** A replaced answer. The tests do not depend on another site and always have the same two products, so I can check exact totals.
 - **Concepts explained:** Unit tests check one part in a simulated browser. End-to-end tests open the built app in a real browser and click like a user.
 - **TODO:** Check the app against the task and deploy it.
+
+## 2026-12-28 — Deployment
+
+- **Did:** Added `vercel.json` for the deployment on Vercel.
+- **Options considered:** Vercel, Netlify or GitHub Pages.
+- **Decision & justification:** Vercel, because I used it for Task 2.
+- **Concepts explained:** The app has one HTML file, and React Router opens the right page in the browser. `vercel.json` returns `index.html` for every address that is not a file, so `/cart` works after a reload.
+- **TODO:** Open the live site and check the cart, the theme and direct links by hand.
