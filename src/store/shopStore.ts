@@ -26,6 +26,12 @@ interface ShopState {
   changeQuantity: (id: number, quantity: number) => void;
 }
 
+export const selectCount = (state: ShopState) =>
+  state.cart.reduce((sum, item) => sum + item.quantity, 0);
+
+export const selectTotal = (state: ShopState) =>
+  state.cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
 export const useShopStore = create<ShopState>()(
   persist(
     (set) => ({

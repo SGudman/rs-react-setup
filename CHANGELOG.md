@@ -84,3 +84,11 @@
   - Context has no selectors. When its value changes, every component that reads it renders again. With the cart in one Context together with the products, the catalog would render again after each click on "Add to cart".
 - **Concepts explained:** `ThemeProvider` keeps the theme in `useState` and gives it to all components inside. `useEffect` writes the theme to `data-theme` on the `html` element, and CSS changes the colors.
 - **TODO:** Add end-to-end tests.
+
+## 2026-12-26 — Cart page
+
+- **Did:** Moved the cart from `Layout` to its own page, `/cart`. The header has a link with the number of items and the total. Two new tests check the selectors and open the cart from the header.
+- **Options considered:** Keeping the whole cart on every page, or a separate page with a short summary in the header.
+- **Decision & justification:** A separate page. With many products the cart pushed the catalog down. The summary in the header stays on every page.
+- **Concepts explained:** The header and the cart page need the same total, so the selector `selectTotal` is next to the store, together with `selectCount`. Both return a number, so the link in the header updates only when a number changes.
+- **TODO:** Add end-to-end tests.

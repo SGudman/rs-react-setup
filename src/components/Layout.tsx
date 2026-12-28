@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router';
-import { Cart } from './Cart';
+import { CartLink } from './CartLink';
 import { ThemeToggle } from './ThemeToggle';
 import '../styles.css';
 
@@ -12,9 +12,11 @@ export function Layout() {
           <NavLink to="/">Catalog</NavLink>
           <NavLink to="/about">About</NavLink>
         </nav>
-        <ThemeToggle />
+        <div className="header-right">
+          <CartLink />
+          <ThemeToggle />
+        </div>
       </header>
-      <Cart />
       <main>
         <Outlet />
       </main>

@@ -6,13 +6,24 @@ body {
 }
 
 header,
-nav {
+nav,
+.header-right {
   display: flex;
   align-items: center;
   gap: 16px;
 }
 
-header button {
+header {
+  padding-bottom: 16px;
+  border-bottom: 1px solid;
+}
+
+h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.header-right {
   margin-left: auto;
 }
 
@@ -31,14 +42,6 @@ header button {
 }
 
 .cart {
-  margin-top: 16px;
-  padding: 0 16px;
-  border: 1px solid;
-}
-
-.cart ul {
-  max-height: 160px;
-  overflow-y: auto;
   padding: 0;
   list-style: none;
 }

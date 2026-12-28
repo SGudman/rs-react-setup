@@ -1,4 +1,4 @@
-import { useShopStore } from './shopStore';
+import { selectCount, selectTotal, useShopStore } from './shopStore';
 
 const backpack = { id: 1, title: 'Backpack', price: 109.95, image: 'backpack.jpg' };
 
@@ -68,5 +68,13 @@ describe('cart', () => {
     const saved = JSON.parse(localStorage.getItem('mini-shop-cart') ?? '{}');
 
     expect(saved.state).toEqual({ cart: useShopStore.getState().cart });
+  });
+
+  it('calculates the count and the total', () => {
+    useShopStore.getState().addToCart({ ...backpack, id: 2, price: 10 });
+    useShopStore.getState().changeQuantity(2, 3);
+
+    expect(selectCount(useShopStore.getState())).toBe(4);
+    expect(selectTotal(useShopStore.getState())).toBeCloseTo(139.95);
   });
 });

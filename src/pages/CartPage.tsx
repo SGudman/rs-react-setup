@@ -1,17 +1,16 @@
-import { useShopStore } from '../store/shopStore';
+import { selectTotal, useShopStore } from '../store/shopStore';
 
-export function Cart() {
+export function CartPage() {
   const cart = useShopStore((state) => state.cart);
+  const total = useShopStore(selectTotal);
   const changeQuantity = useShopStore((state) => state.changeQuantity);
   const removeFromCart = useShopStore((state) => state.removeFromCart);
 
-  const count = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-
   return (
-    <section className="cart">
+    <>
       <h2>Cart</h2>
-      <ul>
+      {cart.length === 0 && <p>Your cart is empty.</p>}
+      <ul className="cart">
         {cart.map((item) => (
           <li key={item.id}>
             <span className="cart-title">{item.title}</span>
@@ -37,8 +36,7 @@ export function Cart() {
           </li>
         ))}
       </ul>
-      <p>Items: {count}</p>
       <p>Total: ${total.toFixed(2)}</p>
-    </section>
+    </>
   );
 }
