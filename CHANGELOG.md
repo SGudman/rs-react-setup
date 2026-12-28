@@ -33,3 +33,11 @@
   - The item count and the total are calculated from the cart, so they always match it.
 - **Concepts explained:** Derived data is calculated from other data and is not stored separately.
 - **TODO:** Decide how to save the cart, what goes to Context, the router, and the tests.
+
+## 2026-12-25 — Router and pages
+
+- **Did:** Added `react-router`, a shared `Layout` with the menu, and two pages: `/` (catalog) and `/about`. The catalog is still empty. One test opens About and goes back.
+- **Options considered:** React Router, TanStack Router, or no router. I compared what I already know and what the task needs: the cart must stay when the user goes to another page.
+- **Decision & justification:** React Router, because I used it in Task 2. The second page is needed to show that the cart stays after navigation.
+- **Concepts explained:** `Layout` stays on the screen, and `Outlet` shows the current page inside it.
+- **TODO:** Load the products into the store and show them in the catalog.
