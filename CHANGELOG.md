@@ -41,3 +41,11 @@
 - **Decision & justification:** React Router, because I used it in Task 2. The second page is needed to show that the cart stays after navigation.
 - **Concepts explained:** `Layout` stays on the screen, and `Outlet` shows the current page inside it.
 - **TODO:** Load the products into the store and show them in the catalog.
+
+## 2026-12-25 — Products in the store
+
+- **Did:** Added `src/store/shopStore.ts`: the store keeps the products, the loading state and the error state, and loads the products from FakeStore API. Two tests check a successful and a failed request.
+- **Options considered:** FakeStore API or a local `products.json`. For tests: a real request or a replaced `fetch`.
+- **Decision & justification:** FakeStore API, because the task suggests it and the catalog will show real loading and errors. In tests I replace `fetch`, so they do not depend on another site. The store is reset before each test.
+- **Concepts explained:** `create` makes the store. `set` puts new values into it and keeps the other values.
+- **TODO:** Show the products in the catalog.
