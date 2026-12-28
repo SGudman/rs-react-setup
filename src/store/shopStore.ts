@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 export interface Product {
   id: number;
@@ -25,48 +26,53 @@ interface ShopState {
   changeQuantity: (id: number, quantity: number) => void;
 }
 
-export const useShopStore = create<ShopState>()((set) => ({
-  products: [],
-  isLoading: true,
-  hasError: false,
-  cart: [],
+export const useShopStore = create<ShopState>()(
+  persist(
+    (set) => ({
+      products: [],
+      isLoading: true,
+      hasError: false,
+      cart: [],
 
-  loadProducts: async () => {
-    try {
-      const response = await fetch('https://fakestoreapi.com/products');
-      if (!response.ok) {
-        throw new Error('Request failed');
-      }
-      const products = (await response.json()) as Product[];
-      set({ products, isLoading: false, hasError: false });
-    } catch {
-      set({ isLoading: false, hasError: true });
-    }
-  },
+      loadProducts: async () => {
+        try {
+          const response = await fetch('https://fakestoreapi.com/products');
+          if (!response.ok) {
+            throw new Error('Request failed');
+          }
+          const products = (await response.json()) as Product[];
+          set({ products, isLoading: false, hasError: false });
+        } catch {
+          set({ isLoading: false, hasError: true });
+        }
+      },
 
-  addToCart: ({ id, title, price }) => {
-    set((state) => {
-      const isInCart = state.cart.some((item) => item.id === id);
+      addToCart: ({ id, title, price }) => {
+        set((state) => {
+          const isInCart = state.cart.some((item) => item.id === id);
 
-      if (isInCart) {
-        return {
-          cart: state.cart.map((item) =>
-            item.id === id ? { ...item, quantity: item.quantity + 1 } : item,
-          ),
-        };
-      }
+          if (isInCart) {
+            return {
+              cart: state.cart.map((item) =>
+                item.id === id ? { ...item, quantity: item.quantity + 1 } : item,
+              ),
+            };
+          }
 
-      return { cart: [...state.cart, { id, title, price, quantity: 1 }] };
-    });
-  },
+          return { cart: [...state.cart, { id, title, price, quantity: 1 }] };
+        });
+      },
 
-  removeFromCart: (id) => {
-    set((state) => ({ cart: state.cart.filter((item) => item.id !== id) }));
-  },
+      removeFromCart: (id) => {
+        set((state) => ({ cart: state.cart.filter((item) => item.id !== id) }));
+      },
 
-  changeQuantity: (id, quantity) => {
-    set((state) => ({
-      cart: state.cart.map((item) => (item.id === id ? { ...item, quantity } : item)),
-    }));
-  },
-}));
+      changeQuantity: (id, quantity) => {
+        set((state) => ({
+          cart: state.cart.map((item) => (item.id === id ? { ...item, quantity } : item)),
+        }));
+      },
+    }),
+    { name: 'mini-shop-cart', partialize: (state) => ({ cart: state.cart }) },
+  ),
+);

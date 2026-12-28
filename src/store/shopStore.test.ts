@@ -63,4 +63,10 @@ describe('cart', () => {
 
     expect(useShopStore.getState().cart.map((item) => item.id)).toEqual([2]);
   });
+
+  it('saves only the cart to localStorage', () => {
+    const saved = JSON.parse(localStorage.getItem('mini-shop-cart') ?? '{}');
+
+    expect(saved.state).toEqual({ cart: useShopStore.getState().cart });
+  });
 });

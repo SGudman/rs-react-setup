@@ -65,3 +65,11 @@
 - **Decision & justification:** A separate Remove button, and the minus button will be disabled at 1. The user will not remove a product by accident, and the store needs no special case for 0.
 - **Concepts explained:** The actions do not change the old cart. `map`, `filter` and `[...cart, item]` create a new array, so the components that use the cart see the change.
 - **TODO:** Show the cart with the total and save it after a reload.
+
+## 2026-12-26 — Cart on the page
+
+- **Did:** Added the `Cart` component to the shared `Layout`: the products with minus, plus and Remove buttons, the number of items and the total. The cart is saved to `localStorage`. Four tests check the cart on the page and what is saved.
+- **Options considered:** The cart on a separate page, or a block in `Layout`. Saving with `persist` from Zustand, or calling `localStorage` myself. Saving the whole store, or only the cart.
+- **Decision & justification:** A block in `Layout`, so the user sees the cart on both pages. `persist` saves and restores the cart, so I do not write this code myself. Only the cart is saved, because the products come from the server.
+- **Concepts explained:** `persist` wraps the store: it writes to `localStorage` after each change and reads from it when the app starts. `partialize` chooses what to save. `reduce` calculates the count and the total from the cart.
+- **TODO:** Add the light and dark theme with Context.

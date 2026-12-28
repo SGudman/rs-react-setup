@@ -23,3 +23,32 @@ nav {
   height: 160px;
   object-fit: contain;
 }
+
+.cart {
+  margin-top: 16px;
+  padding: 0 16px;
+  border: 1px solid;
+}
+
+.cart ul {
+  padding: 0;
+  list-style: none;
+}
+
+.cart li {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.cart-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cart-quantity {
+  width: 24px;
+  text-align: center;
+}
