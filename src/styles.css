@@ -5,9 +5,15 @@ body {
   font-family: sans-serif;
 }
 
+header,
 nav {
   display: flex;
+  align-items: center;
   gap: 16px;
+}
+
+header button {
+  margin-left: auto;
 }
 
 .products {
@@ -31,6 +37,8 @@ nav {
 }
 
 .cart ul {
+  max-height: 160px;
+  overflow-y: auto;
   padding: 0;
   list-style: none;
 }
@@ -51,4 +59,12 @@ nav {
 .cart-quantity {
   width: 24px;
   text-align: center;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+[data-theme='dark'] .products img {
+  background: white;
 }

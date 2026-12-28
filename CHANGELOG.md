@@ -73,3 +73,14 @@
 - **Decision & justification:** A block in `Layout`, so the user sees the cart on both pages. `persist` saves and restores the cart, so I do not write this code myself. Only the cart is saved, because the products come from the server.
 - **Concepts explained:** `persist` wraps the store: it writes to `localStorage` after each change and reads from it when the app starts. `partialize` chooses what to save. `reduce` calculates the count and the total from the cart.
 - **TODO:** Add the light and dark theme with Context.
+
+## 2026-12-26 — Theme and Context
+
+- **Did:** Added a light and dark theme with Context API and a button at the top of the page. One test switches the theme to dark and back.
+- **Options considered:** Keeping the theme in the Zustand store, or in Context.
+- **Decision & justification:** Why the theme is in Context and the cart is in the store:
+  - The theme is one value for the whole app, and it changes rarely. Context is enough for it and is already in React.
+  - The cart changes often, and different parts of the page use different parts of the store. A component takes only its part with a selector.
+  - Context has no selectors. When its value changes, every component that reads it renders again. With the cart in one Context together with the products, the catalog would render again after each click on "Add to cart".
+- **Concepts explained:** `ThemeProvider` keeps the theme in `useState` and gives it to all components inside. `useEffect` writes the theme to `data-theme` on the `html` element, and CSS changes the colors.
+- **TODO:** Add end-to-end tests.
