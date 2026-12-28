@@ -92,3 +92,11 @@
 - **Decision & justification:** A separate page. With many products the cart pushed the catalog down. The summary in the header stays on every page.
 - **Concepts explained:** The header and the cart page need the same total, so the selector `selectTotal` is next to the store, together with `selectCount`. Both return a number, so the link in the header updates only when a number changes.
 - **TODO:** Add end-to-end tests.
+
+## 2026-12-28 — End-to-end tests
+
+- **Did:** Added four Playwright tests: add products, change the quantity and remove a product, keep the cart after navigation and reload, switch the theme.
+- **Options considered:** The real FakeStore API, or a replaced answer with `page.route`.
+- **Decision & justification:** A replaced answer. The tests do not depend on another site and always have the same two products, so I can check exact totals.
+- **Concepts explained:** Unit tests check one part in a simulated browser. End-to-end tests open the built app in a real browser and click like a user.
+- **TODO:** Check the app against the task and deploy it.
