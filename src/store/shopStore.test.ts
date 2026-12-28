@@ -29,3 +29,38 @@ describe('loadProducts', () => {
     expect(useShopStore.getState().isLoading).toBe(false);
   });
 });
+
+describe('cart', () => {
+  beforeEach(() => {
+    useShopStore.getState().addToCart(backpack);
+  });
+
+  it('adds a product with quantity 1', () => {
+    expect(useShopStore.getState().cart).toEqual([
+      { id: 1, title: 'Backpack', price: 109.95, quantity: 1 },
+    ]);
+  });
+
+  it('increases the quantity when the same product is added again', () => {
+    useShopStore.getState().addToCart(backpack);
+
+    expect(useShopStore.getState().cart).toHaveLength(1);
+    expect(useShopStore.getState().cart[0]?.quantity).toBe(2);
+  });
+
+  it('changes the quantity of one product only', () => {
+    useShopStore.getState().addToCart({ ...backpack, id: 2 });
+
+    useShopStore.getState().changeQuantity(1, 5);
+
+    expect(useShopStore.getState().cart.map((item) => item.quantity)).toEqual([5, 1]);
+  });
+
+  it('removes one product and keeps the other', () => {
+    useShopStore.getState().addToCart({ ...backpack, id: 2 });
+
+    useShopStore.getState().removeFromCart(1);
+
+    expect(useShopStore.getState().cart.map((item) => item.id)).toEqual([2]);
+  });
+});

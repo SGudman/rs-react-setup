@@ -57,3 +57,11 @@
 - **Decision & justification:** A selector for each value. The catalog will not update when only the cart changes.
 - **Concepts explained:** `useEffect` starts loading when the catalog opens. A selector connects the component to one value in the store.
 - **TODO:** Add products to the cart, remove them and change the quantity.
+
+## 2026-12-25 — Cart actions
+
+- **Did:** Added the cart to the store with three actions: add, remove and change the quantity. Each product card has an "Add to cart" button. The cart is not shown on the page yet. Four tests check the actions.
+- **Options considered:** When the quantity goes below 1: remove the product automatically, or do not allow it and have a separate Remove button.
+- **Decision & justification:** A separate Remove button, and the minus button will be disabled at 1. The user will not remove a product by accident, and the store needs no special case for 0.
+- **Concepts explained:** The actions do not change the old cart. `map`, `filter` and `[...cart, item]` create a new array, so the components that use the cart see the change.
+- **TODO:** Show the cart with the total and save it after a reload.
