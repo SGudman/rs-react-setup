@@ -49,3 +49,11 @@
 - **Decision & justification:** FakeStore API, because the task suggests it and the catalog will show real loading and errors. In tests I replace `fetch`, so they do not depend on another site. The store is reset before each test.
 - **Concepts explained:** `create` makes the store. `set` puts new values into it and keeps the other values.
 - **TODO:** Show the products in the catalog.
+
+## 2026-12-25 — Products in the catalog
+
+- **Did:** The catalog asks the store to load the products and shows them as cards, with a loading and an error message. Added simple styles. Two tests check the products and the error.
+- **Options considered:** Taking the whole store in the component, or taking each value with its own selector.
+- **Decision & justification:** A selector for each value. The catalog will not update when only the cart changes.
+- **Concepts explained:** `useEffect` starts loading when the catalog opens. A selector connects the component to one value in the store.
+- **TODO:** Add products to the cart, remove them and change the quantity.

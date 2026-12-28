@@ -3,6 +3,14 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { App } from './App';
 
+beforeEach(() => {
+  vi.stubGlobal('fetch', () => Promise.resolve(Response.json([])));
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 describe('App', () => {
   it('opens About and goes back to the catalog', async () => {
     const user = userEvent.setup();
