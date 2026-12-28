@@ -1,1 +1,35 @@
 # Decision log — Mini-shop (Task 3)
+
+## 2026-12-24 — State library choice
+
+- **Did:** I chose the state library for the shop. No application code in this step.
+- **Options considered:** Redux Toolkit and Zustand. I went through the questions in `docs/state-management.md` → _Questions to weigh_: amount of setup code, selectors, immutable updates, tools, testing, and the pair with Task 4.
+- **Decision & justification:** I chose Zustand.
+  - My shop is small, and Zustand needs less setup: one `create` call and no provider around the app.
+  - Both libraries have selectors, so this did not decide the choice.
+  - The only extra tool I need is saving the cart. Zustand has `persist` for it; Redux needs a separate library.
+  - The store is easy to test: call an action, check the cart, and reset the store before each test.
+  - In Task 4 Zustand goes together with TanStack Query. This is a plus, but not the main reason.
+- **Concepts explained:**
+  - A store keeps shared data outside components.
+  - A selector takes only the needed part of the store. The component updates when the selector result changes, so a selector should not create a new array or object on every call.
+  - An immutable update creates a new cart and gives it to `set`. The old cart is not changed, so React can see the difference.
+- **TODO:** Decide what to keep in the store, how to save the cart, what goes to Context, the router, and the tests.
+
+## 2026-12-24 — Store shape
+
+- **Did:** I decided what the store keeps. No application code in this step.
+- **Options considered:**
+  - One store for products and cart, or two separate stores.
+  - A cart item with only the product `id` and quantity, or with the title and price too.
+  - Saving the total in the store, or calculating it.
+  - I compared: how simple the code is, what the cart shows right after a reload, and what can become wrong when data changes. Products come from the server; the cart belongs to the user.
+  - Reading: `docs/state-management.md` → [Choosing the State Structure](https://react.dev/learn/choosing-the-state-structure): do not store what can be calculated, and avoid duplicated data.
+- **Decision & justification:**
+  - One store: the shop is small, and all data and actions are in one file.
+  - A cart item keeps `id`, title, price and quantity: only what the cart shows. The cart works on every page and right after a reload, even when the product list is not loaded. The downside: it shows the price from the moment of adding, which can become old.
+  - I duplicate the title and price on purpose: the cart must work on pages where the product list is not loaded.
+  - Products are loaded in the catalog, because only the catalog shows the list.
+  - The item count and the total are calculated from the cart, so they always match it.
+- **Concepts explained:** Derived data is calculated from other data and is not stored separately.
+- **TODO:** Decide how to save the cart, what goes to Context, the router, and the tests.
